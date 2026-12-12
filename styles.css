@@ -167,6 +167,24 @@ body {
 }
 .choice-text { flex: 1 1 auto; overflow-wrap: anywhere; }
 
+/* مقاطع الكود المعروضة للقراءة فقط */
+.snippet {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--raised);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    direction: ltr;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.snippet code { font: inherit; }
+
 /* الكود والناتج */
 .runner { display: flex; flex-direction: column; gap: 8px; }
 .field { display: flex; flex-direction: column; gap: 4px; }
