@@ -89,12 +89,12 @@ _reset_term()
 `;
 
 const howTo = [
-    'في القسم الأول اكتب سطر كود واحد لكل سؤال. في القسم الثاني اكتب الناتج، وفي الثالث صحّح الكود، وفي الرابع اكتب كودًا.',
+    'جاوب في الخانات المخصصة لكل سؤال.',
     'التيرمينال المنفصل أسفل الامتحان للتجربة الحرة فقط، مش جزء من الأسئلة.',
 ];
 
 const SECTIONS = [
-    { label: sectionLabels[0], mode: 'write', questions: section1 },
+    { label: sectionLabels[0], mode: 'choice', questions: section1 },
     { label: sectionLabels[1], mode: 'predict', questions: section2 },
     { label: sectionLabels[2], mode: 'fix', questions: section3 },
     { label: sectionLabels[3], mode: 'write', questions: section4 },
@@ -118,9 +118,9 @@ function questionHTML(question, mode) {
             .join('')}</div>` : '';
     const snippet = question.code ? `<pre class="snippet" dir="ltr"><code>${esc(question.code.replace(/[\u2066\u2069]/g, ''))}</code></pre>` : '';
     const answer = mode === 'predict'
-        ? `<label class="field"><span class="field-label">إجابتك: الناتج اللي متوقعه</span><input class="answer" dir="ltr" autocomplete="off" placeholder="اكتب الناتج هنا" aria-label="إجابة السؤال ${question.n}"></label>`
+        ? `<label class="field"><span class="field-label">إجابتك</span><input class="answer" dir="ltr" autocomplete="off" placeholder="اكتب الناتج بالظبط" aria-label="إجابة السؤال ${question.n}"></label>`
         : mode === 'fix' || mode === 'write'
-            ? `<textarea class="code response" dir="ltr" autocomplete="off" spellcheck="false" rows="3" aria-label="إجابة السؤال ${question.n}" placeholder="${mode === 'fix' ? 'اكتب الكود بعد تصحيحه' : 'اكتب الكود هنا'}"></textarea>` : '';
+            ? `<textarea class="code response" dir="ltr" autocomplete="off" spellcheck="false" rows="3" aria-label="إجابة السؤال ${question.n}" placeholder="${mode === 'fix' ? 'اكتب الكود صح' : 'اكتب البرنامج هنا'}"></textarea>` : '';
     return `<article class="q" data-q="${question.n}" data-mode="${mode}">
         <p class="q-meta">${esc(`سؤال ${question.n} · ${question.kind} · درجة واحدة`)}</p>
         <p class="q-prompt">${esc(question.prompt)}</p>${choices}${snippet}${answer}
