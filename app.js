@@ -403,3 +403,63 @@ emptyTerminal();
 watchDiagnostics();
 shimStorage();
 startBoot();
+
+/* ---------- submission to instructor ---------- */
+const submitButton = byId('submit-quiz');
+const submitStatus = byId('submit-status');
+function showSubmitStatus(message, error = false) {
+    submitStatus.className = `status ${error ? 'is-error' : 'is-ready'}`;
+    submitStatus.textContent = message;
+}
+
+function answerPayload() {
+    const answers = {};
+    for (const question of document.querySelectorAll('#sections .q')) {
+        const n = question.dataset.q;
+        const picked = question.querySelector('.choice.is-chosen');
+        const field = question.querySelector('input.answer, textarea.response');
+        answers[`Q${n}`] = picked
+            ? picked.dataset.choice.replace(/^.{1,8}·\s*/, '')
+            : (field?.value.trim() || '');
+    }
+    return answers;
+}
+
+submitButton.addEventListener('click', async () => {
+    const studentName = byId('student-name').value.trim();
+    if (!studentName) {
+        byId('student-name').focus();
+        showSubmitStatus('اكتب اسم الطالب قبل التسليم.', true);
+        return;
+    }
+    const payload = {
+        student_name: studentName,
+        submitted_at: new Date().toISOString(),
+        ...answerPayload(),
+        _subject: 'Python Security Quiz submission',
+        _template: 'table',
+        _captcha: 'false',
+    };
+    submitButton.disabled = true;
+    showSubmitStatus('جاري إرسال إجاباتك…');
+    try {
+        const response = await fetch('https://formsubmit.co/ajax/manokarim097@gmail.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (result?.success === true) {
+            showSubmitStatus('تم تسليم الامتحان بنجاح. شكرًا لك.');
+            clearStudentEntries();
+            byId('student-name').value = '';
+            submitButton.textContent = 'تم التسليم';
+            submitButton.disabled = true;
+        } else {
+            throw new Error('submission was not accepted');
+        }
+    } catch (error) {
+        showSubmitStatus('مقدرتش أأكد التسليم. راجع اتصال الإنترنت وجرب تاني.', true);
+        submitButton.disabled = false;
+    }
+});
