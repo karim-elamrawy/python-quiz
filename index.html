@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Python Security Quiz</title>
+<meta name="description" content="امتحان Python للأمن السيبراني: 40 سؤال في أربع أقسام، وكل كود بيشتغل جوه المتصفح.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+    <header class="head">
+        <h1>Python Security Quiz</h1>
+        <p class="author">Kareem Elamrawy</p>
+        <p class="intro">امتحان على المحاضرات الأربعة: المتغيرات وأنواع البيانات، والعمليات والشروط، والقوائم واللوبات، والنصوص. أربع أقسام: اختيار من متعدد، وتوقّع الناتج، وتصحيح كود، وكتابة كود. كل سؤال فيه كود بيشتغل هنا جوه المتصفح، وفي تيرمينال تحت تكتب فيه أي بايثون تحبه.</p>
+    </header>
+
+    <section class="block">
+        <h2>قبل ما تبدأ</h2>
+        <dl class="facts" id="facts"></dl>
+        <ul class="bullets" id="instructions"></ul>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="block">
+        <h2>إزاي تشغّل الكود</h2>
+        <ul class="bullets" id="howto"></ul>
+        <div class="note">
+            <p class="note-title">خد بالك من حاجة</p>
+            <p>لو شغّلت كود فيه لوب مالوش نهاية، المحرك هيوقفه بعد شوية ويقولك إن اللوب واقف. ولو الصفحة نفسها علّقت، اعمل تحديث للصفحة.</p>
+        </div>
+    </section>
+
+    <section class="block">
+        <h2>التيرمينال</h2>
+        <div class="term">
+            <div class="term-head">
+                <span class="term-title">تيرمينال بايثون</span>
+                <span class="term-note">بيحفظ المتغيرات بين الأوامر، زي تيرمينال حقيقي</span>
+            </div>
+            <div class="term-out" id="term-out" dir="ltr" role="log" aria-label="مخرجات التيرمينال"></div>
+            <div class="term-body">
+                <textarea class="code" id="term-code" dir="ltr" spellcheck="false" rows="3" aria-label="أمر التيرمينال" placeholder="print(&quot;hello&quot;)
+2 + 2"></textarea>
+                <label class="field">
+                    <span class="field-label">قيم الـ input، سطر لكل قراءة</span>
+                    <textarea class="code stdin" id="term-stdin" dir="ltr" spellcheck="false" rows="1"></textarea>
+                </label>
+                <div class="actions">
+                    <button type="button" class="btn primary" id="term-run" disabled>بيستنى بايثون…</button>
+                    <button type="button" class="btn" id="term-clear">امسح الشاشة</button>
+                    <button type="button" class="btn" id="term-reset">ابدأ من الأول</button>
+                    <span class="hint">Ctrl + Enter بيشغّل</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="sections"></div>
+
+    <footer class="foot">الصفحة دي فيها الأسئلة بس، ومفيش أي إجابات عليها. كل كود بتشغّله بيشتغل جوه متصفحك انت بس.</footer>
+</div>
+<noscript><p class="noscript">الصفحة محتاجة JavaScript عشان الكود يشتغل.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
