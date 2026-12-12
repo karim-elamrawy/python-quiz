@@ -89,12 +89,12 @@ _reset_term()
 `;
 
 const howTo = [
-    'جاوب على الأسئلة في الخانات المخصصة لها.',
+    'في القسم الأول اكتب سطر كود واحد لكل سؤال. في القسم الثاني اكتب الناتج، وفي الثالث صحّح الكود، وفي الرابع اكتب كودًا.',
     'التيرمينال المنفصل أسفل الامتحان للتجربة الحرة فقط، مش جزء من الأسئلة.',
 ];
 
 const SECTIONS = [
-    { label: sectionLabels[0], mode: 'choice', questions: section1 },
+    { label: sectionLabels[0], mode: 'write', questions: section1 },
     { label: sectionLabels[1], mode: 'predict', questions: section2 },
     { label: sectionLabels[2], mode: 'fix', questions: section3 },
     { label: sectionLabels[3], mode: 'write', questions: section4 },
