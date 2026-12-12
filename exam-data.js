@@ -11,17 +11,7 @@ export const instructions = [
 ];
 const mc = (n,prompt,opts) => ({n,kind:'اختيار من متعدد',prompt,options:opts.map((x,i)=>`${'أبجد'[i]} · ${ltr(x)}`)});
 export const section1 = [
- mc(1,'أي اسم متغير صالح في Python؟',['2failed','failed-attempts','failed_attempts','class']),
- mc(2,`إيه نوع القيمة اللي بترجعها ${ltr('input()')}؟`,['str','int','list','bool']),
- mc(3,`إيه ناتج ${ltr('7 + 2')}؟`,['9','72','5','14']),
- mc(4,`إيه ناتج ${ltr('10 / 2')}؟`,['5.0','12','8','2']),
- mc(5,`أي جملة تطبع بالظبط ${ltr('IP: 10.0.0.5')}؟`,['print("IP:" "10.0.0.5")','print("IP: " + 10.0.0.5)','print("IP: " 10.0.0.5)','print("IP:", "10.0.0.5")']),
- mc(6,`إيه ناتج ${ltr('5 == 5')}؟`,['True','False','5','خطأ']),
- mc(7,`إيه أول عنصر في ${ltr('[10, 20, 30]')}؟`,['10','20','30','0']),
- mc(8,`إيه آخر عنصر في ${ltr('[1, 2, 3]')}؟`,['3','2','1','0']),
- mc(9,`إيه ناتج ${ltr('"a:b".split(":")[1]')}؟`,['b','a','a:b','خطأ']),
- mc(10,`إيه ناتج ${ltr('" admin ".strip()')}؟`,['admin',' admin ','ADMIN','خطأ']),
-];
+ mc(1,`لو كتبت ${ltr('failed_attempts = 0')}، إيه اسم المتغير هنا؟`,['failed_attempts','failed','0','attempts']),
 const q2 = (n,code) => ({n,kind:'توقّع الناتج',prompt:'إيه اللي هيظهر على الشاشة؟',code});
 export const section2 = [
  q2(11,'name = "Ali"\nprint(name)'), q2(12,'print(4 + 3)'), q2(13,'print(9 - 2)'), q2(14,'print("py".upper())'),
