@@ -10,15 +10,15 @@ export const instructions = [
 ];
 export const section1 = [
  {n:1,kind:"اختيار من متعدد",prompt:"أيّ واحد من دول يعتبر variable name صالح في Python؟",options:["2username", "user_name", "user-name", "class"]},
- {n:2,kind:"اختيار من متعدد",prompt:"إيه نوع البيانات للقيمة 15.5؟",options:["int", "str", "float", "bool"]},
+ {n:2,kind:"اختيار من متعدد",prompt:"إيه نوع الـ data type للقيمة 15.5؟",options:["int", "str", "float", "bool"]},
  {n:3,kind:"اختيار من متعدد",prompt:"أنهي function بنستخدمها عشان نعرض output في Python؟",options:["input()", "print()", "type()", "len()"]},
  {n:4,kind:"اختيار من متعدد",prompt:"إيه ناتج التعبير ده؟\n10 > 5 and 3 < 1",options:["True", "False", "10", "Error"]},
  {n:5,kind:"اختيار من متعدد",prompt:"أنهي تعبير بنستخدمه عشان نتحقق من أكتر من condition؟",options:["for", "while", "if / elif / else", "break"]},
- {n:6,kind:"اختيار من متعدد",prompt:"أنهي عامل بيتحقق إن قيمتين متساويتين؟",options:["=", "==", "!=", ">="]},
+ {n:6,kind:"اختيار من متعدد",prompt:"أنهي operator بيتحقق إن قيمتين متساويتين؟",options:["=", "==", "!=", ">="]},
  {n:7,kind:"اختيار من متعدد",prompt:"أنهي طريقة صح لإنشاء List؟",options:["numbers = (1, 2, 3)", "numbers = [1, 2, 3]", "numbers = {1, 2, 3}", "numbers = \"1, 2, 3\""]},
  {n:8,kind:"اختيار من متعدد",prompt:"أنهي statement بتنهي الـ loop بالكامل؟",options:["continue", "range", "break", "print"]},
- {n:9,kind:"اختيار من متعدد",prompt:"الدالة strip() بتعمل إيه؟",options:["بتحوّل الـ string لحروف كبيرة", "بتشيل whitespace من أول الـ string وآخره", "بتقسّم الـ string لأجزاء", "بتستبدل character"]},
- {n:10,kind:"اختيار من متعدد",prompt:"أنهي method بتحوّل كل حروف الـ string لحروف صغيرة؟",options:["upper()", "replace()", "split()", "lower()"]},
+ {n:9,kind:"اختيار من متعدد",prompt:"الـ strip() method بتعمل إيه؟",options:["بتحوّل الـ string لحروف uppercase", "بتشيل whitespace من أول الـ string وآخره", "بتقسّم الـ string لأجزاء", "بتستبدل character"]},
+ {n:10,kind:"اختيار من متعدد",prompt:"أنهي method بتحوّل كل حروف الـ string لحروف lowercase؟",options:["upper()", "replace()", "split()", "lower()"]},
 ];
 export const section2 = [
  {n:11,kind:"توقّع الناتج",prompt:"اكتب output الكود ده بالظبط:",code:"x = 10\ny = 5\nprint(x + y)"},
