@@ -11,8 +11,18 @@ export const instructions = [
 ];
 const mc = (n,prompt,opts) => ({n,kind:'اختيار من متعدد',prompt,options:opts.map((x,i)=>`${'أبجد'[i]} · ${ltr(x)}`)});
 export const section1 = [
- mc(1,`لو كتبت ${ltr('failed_attempts = 0')}، إيه اسم المتغير هنا؟`,['failed_attempts','failed','0','attempts']),
-const q2 = (n,code) => ({n,kind:'توقّع الناتج',prompt:'إيه اللي هيظهر على الشاشة؟',code});
+ mc(1,`لو كتبت ${ltr('failed-attempts = 5')} في بايثون، إيه الخطأ؟`,['SyntaxError','بيخزن 5 عادي','بيطبع 5','TypeError']),
+ mc(2,`إيه نوع القيمة اللي بترجعها ${ltr('input()')}؟`,['str','int','list','bool']),
+ mc(3,`إيه ناتج ${ltr('7 + 2')}؟`,['9','72','5','14']),
+ mc(4,`إيه ناتج ${ltr('10 / 2')}؟`,['5.0','12','8','2']),
+ mc(5,`أي جملة تطبع بالظبط ${ltr('IP: 10.0.0.5')}؟`,['print("IP:" "10.0.0.5")','print("IP: " + 10.0.0.5)','print("IP: " 10.0.0.5)','print("IP:", "10.0.0.5")']),
+ mc(6,`إيه ناتج ${ltr('5 == 5')}؟`,['True','False','5','خطأ']),
+ mc(7,`عندك ${ltr('ports = [21, 22, 80, 443]')}، إيه قيمة ${ltr('ports[-1]')}؟`,['21','443','80','IndexError']),
+ mc(8,`عندك ${ltr('ports = [21, 22, 80]')}، إيه القيمة اللي تطبعها ${ltr('print(ports[1])')}؟`,['21','22','80','IndexError']),
+ mc(9,`إيه ناتج ${ltr('"a:b".split(":")[1]')}؟`,['b','a','a:b','خطأ']),
+ mc(10,`إيه ناتج ${ltr('" admin ".strip()')}؟`,['admin',' admin ','ADMIN','خطأ']),
+];
+const q2 = (n,code) => ({n,kind:'توقّع الناتج',prompt:'اكتب الناتج اللي هيظهر على الشاشة.',code});
 export const section2 = [
  q2(11,'name = "Ali"\nprint(name)'), q2(12,'print(4 + 3)'), q2(13,'print(9 - 2)'), q2(14,'print("py".upper())'),
  q2(15,'word = "admin"\nprint(word[0])'), q2(16,'ports = [22, 80]\nprint(ports[1])'),
@@ -21,18 +31,18 @@ export const section2 = [
 ];
 const q3 = (n,prompt,code) => ({n,kind:'صحّح الكود',prompt,code});
 export const section3 = [
- q3(21,'أضف علامتي الاقتباس حول الاسم.',`user = ${ltr('admin')}`),
- q3(22,'استخدم == للمقارنة.',`if port = ${ltr('22')}:`),
- q3(23,'أضف النقطتين في نهاية السطر.',`if port == ${ltr('80')}`),
- q3(24,'صحّح المسافة البادئة.',`if port == ${ltr('443')}:\nprint(${ltr('"HTTPS"')})`),
- q3(25,'استخدم علامة الجمع لجمع الرقمين.',`print(${ltr('2')} - ${ltr('3')})`),
- q3(26,'استخدم الفهرس الصحيح لآخر عنصر.',`ports = ${ltr('[22, 80]')}\nprint(ports[${ltr('2')}])`),
- q3(27,'أضف القوس الناقص.',`print(${ltr('"Hello"')}`),
- q3(28,'استخدم اسم المتغير الصحيح.',`user = ${ltr('"Ali"')}\nprint(username)`),
- q3(29,'صحّح اسم الدالة لتصغير الحروف.',`print(${ltr('"ADMIN".lowercase()')})`),
- q3(30,'أضف علامتي الاقتباس حول النص.',`print(${ltr('admin')})`),
+ q3(21,'صحّح الكود بإضافة علامتي اقتباس حول الاسم.',`user = ${ltr('admin')}`),
+ q3(22,'صحّح الكود واستخدم == بدل = للمقارنة.',`if port = ${ltr('22')}:`),
+ q3(23,'صحّح الكود بإضافة النقطتين في نهاية سطر if.',`if port == ${ltr('80')}`),
+ q3(24,'صحّح الكود بإضافة مسافة بادئة قبل print.',`if port == ${ltr('443')}:\nprint(${ltr('"HTTPS"')})`),
+ q3(25,'صحّح الكود ليجمع الرقمين بعلامة +.',`print(${ltr('2')} - ${ltr('3')})`),
+ q3(26,'صحّح الكود لاستخدام فهرس آخر عنصر.',`ports = ${ltr('[22, 80]')}\nprint(ports[${ltr('2')}])`),
+ q3(27,'صحّح الكود بإضافة القوس الناقص في آخر السطر.',`print(${ltr('"Hello"')}`),
+ q3(28,'صحّح الكود ليطبع قيمة المتغير user.',`user = ${ltr('"Ali"')}\nprint(username)`),
+ q3(29,'صحّح الكود لاستخدام الدالة lower().',`print(${ltr('"ADMIN".lowercase()')})`),
+ q3(30,'صحّح الكود بإضافة علامتي اقتباس حول النص.',`print(${ltr('admin')})`),
 ];
-const q4 = (n,prompt) => ({n,kind:'اكتب الكود',prompt});
+const q4 = (n,prompt) => ({n,kind:'اكتب الكود',prompt:`اكتب كودًا ${prompt}`});
 export const section4 = [
  q4(31,`من السطر ده استخرج اسم المستخدم واطبعه لوحده: ${ltr('LOGIN_FAIL user=admin ip=10.0.0.5')}`),
  q4(32,`ابحث بـ${ltr('for')} عن البورت ${ltr('443')} في ${ltr('[22, 80, 443]')}. لو لقيته اطبع ${ltr('Found')} واخرج بـ${ltr('break')}.`),
