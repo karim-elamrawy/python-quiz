@@ -102,11 +102,13 @@
 </div>
 <noscript><p class="noscript">الصفحة محتاجة JavaScript عشان الكود يشتغل.</p></noscript>
 <script>
-/* التسليم فورم HTML عادي: المتصفح بيروح لـ FormSubmit، ولو التسليم اتقبل بيرجع الطالب على صفحة التأكيد،
-   فالتأكيد حقيقي ومفيش رسالة خطأ كدابة. ولو حصلت أي مشكلة، لينك الواتساب تحت بيبعت الإجابات للمدرّس على طول،
-   وصندوق الإجابات بيتعبّى قبل الإرسال فلو الطالب رجع للصفحة بيلاقي إجاباته. */
+/* التسليم بيروح لـ iframe مخفي، فالطالب عمره ما بيتنقل لصفحة خطأ من FormSubmit وبياناته بتفضل على الشاشة.
+   لو صفحة التأكيد ظهرت جوه الـ iframe يبقى التسليم اتأكد وبننقل الطالب عليها.
+   ولو مقدرناش نتأكد، إجاباته بتظهر في صندوق ينسخه، ومعاه لينك واتساب للمدرّس وزرار إعادة محاولة، فمفيش حاجة بتضيع. */
 (function () {
+    var THANKS_URL = 'https://karim-elamrawy.github.io/python-quiz/thanks.html';
     var TEACHER_WHATSAPP = 'https://wa.me/201027091897?text=';
+    var WAIT_MS = 12000;
     var MAX_LINK = 6000;
 
     var form = document.getElementById('quiz-form');
@@ -117,9 +119,18 @@
     var rescue = document.getElementById('rescue');
     var rescueText = document.getElementById('rescue-text');
     var rescueCopy = document.getElementById('rescue-copy');
+    var rescueRetry = document.getElementById('rescue-retry');
+    var rescueWhatsapp = document.getElementById('rescue-whatsapp');
     var fallbackWhatsapp = document.getElementById('fallback-whatsapp');
     var copyState = document.getElementById('rescue-copy-state');
     var sending = false;
+
+    var sink = document.createElement('iframe');
+    sink.name = 'quiz-sink';
+    sink.title = 'نتيجة التسليم';
+    sink.style.display = 'none';
+    document.body.appendChild(sink);
+    form.setAttribute('target', 'quiz-sink');
 
     function setStatus(message, kind) {
         status.className = 'status ' + (kind === 'error' ? 'is-error' : kind === 'ready' ? 'is-ready' : '');
@@ -166,6 +177,45 @@
         return url;
     }
 
+    function accepted() {
+        try {
+            var doc = sink.contentDocument;
+            if (!doc) return false;
+            var heading = doc.querySelector('h1');
+            var text = (doc.title || '') + ' ' + (heading ? heading.textContent : '');
+            return text.indexOf('تم تسليم') >= 0;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function showRescue(name, when, answers) {
+        rescueText.value = answerText(name, when, answers);
+        rescueWhatsapp.href = whatsappUrl(name, when, answers);
+        rescue.hidden = false;
+        setStatus('مقدرناش نتأكد إن التسليم وصل. إجاباتك موجودة تحت: انسخها أو ابعتها للمدرّس على واتساب.', 'error');
+        rescue.scrollIntoView({ block: 'center' });
+    }
+
+    function watch(name, when, answers) {
+        var started = Date.now();
+        var timer = window.setInterval(function () {
+            if (accepted()) {
+                window.clearInterval(timer);
+                setStatus('تم التسليم. بننقلك على صفحة التأكيد…', 'ready');
+                window.location.href = THANKS_URL;
+                return;
+            }
+            if (Date.now() - started > WAIT_MS) {
+                window.clearInterval(timer);
+                sending = false;
+                button.disabled = false;
+                button.textContent = 'جرّب التسليم تاني';
+                showRescue(name, when, answers);
+            }
+        }, 500);
+    }
+
     form.addEventListener('submit', function (event) {
         if (sending) {
             event.preventDefault();
@@ -188,32 +238,35 @@
         add('_subject', 'Python Security Quiz submission');
         add('_template', 'table');
         add('_captcha', 'false');
-        add('_next', 'https://karim-elamrawy.github.io/python-quiz/thanks.html');
-
+        add('_next', THANKS_URL);
         rescueText.value = answerText(name, when, answers);
         fallbackWhatsapp.href = whatsappUrl(name, when, answers);
+        rescue.hidden = true;
         copyState.textContent = '';
         sending = true;
         button.disabled = true;
         button.textContent = 'جاري الإرسال…';
-        setStatus('بنبعت إجاباتك. لو صفحة التأكيد مظهرتش خلال دقيقة، ابعتهم على واتساب من اللينك تحت.', '');
+        setStatus('بنبعت إجاباتك. استنى شوية ومتقفلش الصفحة.', '');
+        watch(name, when, answers);
     });
 
-    if (rescueCopy) {
-        rescueCopy.addEventListener('click', function () {
-            var text = rescueText.value;
-            function done(ok) {
-                copyState.textContent = ok ? 'اتنسخت. الصقها في أي مكان تحبه.' : 'مقدرناش ننسخ تلقائيًا. اضغط على الصندوق وانسخ بنفسك.';
-            }
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(function () { done(true); }, function () { rescueText.select(); done(false); });
-            } else {
-                rescueText.select();
-                done(false);
-            }
-        });
-    }
-    if (rescue) rescue.hidden = true;
+    rescueRetry.addEventListener('click', function () {
+        if (sending) return;
+        form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    });
+
+    rescueCopy.addEventListener('click', function () {
+        var text = rescueText.value;
+        function done(ok) {
+            copyState.textContent = ok ? 'اتنسخت. الصقها في أي مكان تحبه.' : 'مقدرناش ننسخ تلقائيًا. اضغط على الصندوق وانسخ بنفسك.';
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { rescueText.select(); done(false); });
+        } else {
+            rescueText.select();
+            done(false);
+        }
+    });
 })();
 </script>
 <script type="module" src="app.js"></script>
