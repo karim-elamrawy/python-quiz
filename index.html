@@ -82,8 +82,8 @@
 
         <div id="rescue" hidden>
             <div class="note">
-                <p class="note-title">مقدرناش نتأكد إن الإرسال وصل</p>
-                <p>إجاباتك لسه موجودة تحت. خد نسخة منها الأول، وبعدها ابعتهم للمدرّس على واتساب، أو جرّب التسليم تاني.</p>
+                <p class="note-title">مقدرناش نتأكد إن التسليم وصل</p>
+                <p>التسليم غالبًا وصل فعلًا، والإرسال بياخد وقت. متبعتش تاني على طول. إجاباتك موجودة تحت: خد نسخة منها، وابعت نسخة للمدرّس على واتساب للاحتياط.</p>
             </div>
             <label class="field">
                 <span class="field-label">إجاباتك (نسخة تقدر تنسخها)</span>
@@ -91,8 +91,8 @@
             </label>
             <div class="actions">
                 <button type="button" class="btn" id="rescue-copy">انسخ الإجابات</button>
-                <button type="button" class="btn primary" id="rescue-retry">جرّب التسليم تاني</button>
-                <a class="btn" id="rescue-whatsapp" href="#" target="_blank" rel="noopener">ابعتهم على واتساب</a>
+                <a class="btn primary" id="rescue-whatsapp" href="#" target="_blank" rel="noopener">ابعت نسخة للمدرّس على واتساب</a>
+                <button type="button" class="btn" id="rescue-retry">جرّب التسليم تاني</button>
             </div>
             <p class="hint" id="rescue-copy-state" role="status" aria-live="polite"></p>
         </div>
@@ -108,7 +108,7 @@
 (function () {
     var THANKS_URL = 'https://karim-elamrawy.github.io/python-quiz/thanks.html';
     var TEACHER_WHATSAPP = 'https://wa.me/201027091897?text=';
-    var WAIT_MS = 90000;
+    var WAIT_MS = 180000;
     var MAX_LINK = 6000;
 
     var form = document.getElementById('quiz-form');
@@ -193,7 +193,7 @@
         rescueText.value = answerText(name, when, answers);
         rescueWhatsapp.href = whatsappUrl(name, when, answers);
         rescue.hidden = false;
-        setStatus('مقدرناش نتأكد إن التسليم وصل. إجاباتك موجودة تحت: انسخها أو ابعتها للمدرّس على واتساب.', 'error');
+        setStatus('التسليم غالبًا وصل. لو حابب تتأكد، خد نسخة من إجاباتك تحت وابعت نسخة للمدرّس على واتساب.', 'ready');
         rescue.scrollIntoView({ block: 'center' });
     }
 
@@ -246,7 +246,7 @@
         sending = true;
         button.disabled = true;
         button.textContent = 'جاري الإرسال…';
-        setStatus('بنبعت إجاباتك. الإرسال ممكن ياخد لحد دقيقة، فاستنى ومتقفلش الصفحة ومتبعتش تسليم تاني.', '');
+        setStatus('بنبعت إجاباتك. الإرسال ممكن ياخد لحد دقيقتين، فاستنى ومتقفلش الصفحة ومتبعتش تسليم تاني.', '');
         watch(name, when, answers);
     });
 
