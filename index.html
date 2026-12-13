@@ -101,14 +101,14 @@
 </div>
 <noscript><p class="noscript">الصفحة محتاجة JavaScript عشان الكود يشتغل.</p></noscript>
 <script>
-/* التسليم بيتم بـ fetch على FormSubmit: الطالب مبيتنقلش لصفحة خطأ، وبنعرف نأكد التسليم.
-   لو الإرسال اتأكد بنروح لصفحة التأكيد. لو مقدرناش نتأكد، بنوري الطالب إجاباته في صندوق ينسخه،
-   ومعاه زرار إعادة محاولة ولينك واتساب للمدرّس، فمفيش إجابات بتضيع. */
+/* التسليم بيتم بفورم HTML عادي، بس متوجّه لـ iframe مخفي، فالصفحة مبتتنقلش ولا بتضيع الإجابات.
+   FormSubmit لما يقبل التسليم بيرجّع المتصفح على صفحة التأكيد، وبنشوفها جوه الـ iframe فبنعرف إن التسليم وصل.
+   لو مقدرناش نتأكد، إجابات الطالب بتفضل على الشاشة في صندوق ينسخه، ومعاه زرار إعادة محاولة ولينك واتساب للمدرّس. */
 (function () {
-    var FORM_ENDPOINT = 'https://formsubmit.co/ajax/manokarim097@gmail.com';
     var THANKS_URL = 'https://karim-elamrawy.github.io/python-quiz/thanks.html';
     var TEACHER_WHATSAPP = 'https://wa.me/201027091897?text=';
-    var TIMEOUT_MS = 25000;
+    var POLL_MS = 700;
+    var DEADLINE_MS = 30000;
     var MAX_LINK = 6000;
 
     var form = document.getElementById('quiz-form');
@@ -123,6 +123,13 @@
     var rescueWhatsapp = document.getElementById('rescue-whatsapp');
     var copyState = document.getElementById('rescue-copy-state');
     var sending = false;
+
+    var sink = document.createElement('iframe');
+    sink.name = 'quiz-sink';
+    sink.title = 'نتيجة التسليم';
+    sink.style.display = 'none';
+    document.body.appendChild(sink);
+    form.setAttribute('target', 'quiz-sink');
 
     function setStatus(message, kind) {
         status.className = 'status ' + (kind === 'error' ? 'is-error' : kind === 'ready' ? 'is-ready' : '');
@@ -174,49 +181,46 @@
         rescue.scrollIntoView({ block: 'center' });
     }
 
-    function send(name, when, answers) {
-        sending = true;
-        button.disabled = true;
-        button.textContent = 'جاري الإرسال…';
-        setStatus('بنبعت إجاباتك. استنى شوية ومتقفلش الصفحة.', '');
-        var controller = new AbortController();
-        var timer = window.setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
-        var payload = Object.assign(
-            { student_name: name, submitted_at: when, _subject: 'Python Security Quiz submission', _template: 'table', _captcha: 'false' },
-            answers
-        );
-        fetch(FORM_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(payload),
-            signal: controller.signal
-        })
-            .then(function (response) {
-                return response.json().then(function (body) {
-                    if (!response.ok || !body || body.success !== true) throw new Error('rejected');
-                    return body;
-                });
-            })
-            .then(function () {
-                window.clearTimeout(timer);
+    function accepted() {
+        try {
+            var doc = sink.contentDocument;
+            if (!doc) return false;
+            var heading = doc.querySelector('h1');
+            var text = (doc.title || '') + ' ' + (heading ? heading.textContent : '');
+            return text.indexOf('تم تسليم') >= 0;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function watch(name, when, answers) {
+        var started = Date.now();
+        var timer = window.setInterval(function () {
+            if (accepted()) {
+                window.clearInterval(timer);
                 setStatus('تم التسليم. بننقلك على صفحة التأكيد…', 'ready');
                 window.location.href = THANKS_URL;
-            })
-            .catch(function () {
-                window.clearTimeout(timer);
+                return;
+            }
+            if (Date.now() - started > DEADLINE_MS) {
+                window.clearInterval(timer);
                 sending = false;
                 button.disabled = false;
                 button.textContent = 'جرّب التسليم تاني';
-                showRescue(name, when, answers, 'مقدرناش نتأكد إن الإرسال وصل. خد نسخة من إجاباتك تحت قبل أي محاولة تانية.');
-            });
+                showRescue(name, when, answers, 'مقدرناش نتأكد إن الإرسال وصل. إجاباتك تحت، خد نسخة قبل أي محاولة تانية.');
+            }
+        }, POLL_MS);
     }
 
     form.addEventListener('submit', function (event) {
-        event.preventDefault();
-        if (sending) return;
+        if (sending) {
+            event.preventDefault();
+            return;
+        }
         var nameField = document.getElementById('student-name');
         var name = (nameField.value || '').trim();
         if (!name) {
+            event.preventDefault();
             nameField.focus();
             setStatus('اكتب اسم الطالب قبل التسليم.', 'error');
             return;
@@ -226,12 +230,18 @@
         fields.replaceChildren();
         add('student_name', name);
         add('submitted_at', when);
-        for (var key in answers) {
-            if (Object.prototype.hasOwnProperty.call(answers, key)) add(key, answers[key]);
-        }
+        for (var i = 1; i <= 40; i++) add('Q' + i, answers['Q' + i] || '');
+        add('_subject', 'Python Security Quiz submission');
+        add('_template', 'table');
+        add('_captcha', 'false');
+        add('_next', THANKS_URL);
         rescue.hidden = true;
         copyState.textContent = '';
-        send(name, when, answers);
+        sending = true;
+        button.disabled = true;
+        button.textContent = 'جاري الإرسال…';
+        setStatus('بنبعت إجاباتك. استنى شوية ومتقفلش الصفحة.', '');
+        watch(name, when, answers);
     });
 
     rescueRetry.addEventListener('click', function () {
