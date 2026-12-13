@@ -70,33 +70,64 @@
 
     <section class="block" id="submission">
         <h2>تسليم الامتحان</h2>
-        <p>راجع إجاباتك، وبعدها اضغط تسليم. هتتفتح صفحة تأكيد لما الإرسال يوصل.</p>
+        <p>راجع إجاباتك، وبعدها اضغط تسليم. لو الإرسال اتأكد، هتفتح صفحة تأكيد.</p>
         <form id="quiz-form" method="POST" action="https://formsubmit.co/manokarim097@gmail.com" accept-charset="UTF-8">
-            <input type="hidden" name="_subject" value="Python Security Quiz submission">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_captcha" value="false">
-            <input type="hidden" name="_next" value="https://karim-elamrawy.github.io/python-quiz/thanks.html">
             <div id="form-fields" hidden></div>
             <div class="actions">
                 <button type="submit" class="btn primary" id="submit-quiz-form">سلّم الامتحان</button>
             </div>
         </form>
         <div class="status" id="submit-status" role="status" aria-live="polite"></div>
+
+        <div id="rescue" hidden>
+            <div class="note">
+                <p class="note-title">مقدرناش نتأكد إن الإرسال وصل</p>
+                <p>إجاباتك لسه موجودة تحت. خد نسخة منها الأول، وبعدها ابعتهم للمدرّس على واتساب، أو جرّب التسليم تاني.</p>
+            </div>
+            <label class="field">
+                <span class="field-label">إجاباتك (نسخة تقدر تنسخها)</span>
+                <textarea class="code" id="rescue-text" dir="auto" rows="8" readonly spellcheck="false"></textarea>
+            </label>
+            <div class="actions">
+                <button type="button" class="btn" id="rescue-copy">انسخ الإجابات</button>
+                <button type="button" class="btn primary" id="rescue-retry">جرّب التسليم تاني</button>
+                <a class="btn" id="rescue-whatsapp" href="#" target="_blank" rel="noopener">ابعتهم على واتساب</a>
+            </div>
+            <p class="hint" id="rescue-copy-state" role="status" aria-live="polite"></p>
+        </div>
     </section>
 
     <footer class="foot">الصفحة لا تحفظ إجاباتك. التيرمينال المنفصل للتجربة الحرة فقط.</footer>
 </div>
 <noscript><p class="noscript">الصفحة محتاجة JavaScript عشان الكود يشتغل.</p></noscript>
 <script>
-/* الإرسال بيتم بفورم HTML عادي لـ FormSubmit: المتصفح بينقلك على صفحة تأكيد لو الإرسال نجح،
-   فمفيش رسالة خطأ كدابة ولا تسليم متكرر. الحقول بتتبني من إجابات الطالب وقت التسليم. */
+/* التسليم بيتم بـ fetch على FormSubmit: الطالب مبيتنقلش لصفحة خطأ، وبنعرف نأكد التسليم.
+   لو الإرسال اتأكد بنروح لصفحة التأكيد. لو مقدرناش نتأكد، بنوري الطالب إجاباته في صندوق ينسخه،
+   ومعاه زرار إعادة محاولة ولينك واتساب للمدرّس، فمفيش إجابات بتضيع. */
 (function () {
+    var FORM_ENDPOINT = 'https://formsubmit.co/ajax/manokarim097@gmail.com';
+    var THANKS_URL = 'https://karim-elamrawy.github.io/python-quiz/thanks.html';
+    var TEACHER_WHATSAPP = 'https://wa.me/201027091897?text=';
+    var TIMEOUT_MS = 25000;
+    var MAX_LINK = 6000;
+
     var form = document.getElementById('quiz-form');
     if (!form) return;
     var fields = document.getElementById('form-fields');
     var status = document.getElementById('submit-status');
     var button = document.getElementById('submit-quiz-form');
+    var rescue = document.getElementById('rescue');
+    var rescueText = document.getElementById('rescue-text');
+    var rescueCopy = document.getElementById('rescue-copy');
+    var rescueRetry = document.getElementById('rescue-retry');
+    var rescueWhatsapp = document.getElementById('rescue-whatsapp');
+    var copyState = document.getElementById('rescue-copy-state');
     var sending = false;
+
+    function setStatus(message, kind) {
+        status.className = 'status ' + (kind === 'error' ? 'is-error' : kind === 'ready' ? 'is-ready' : '');
+        status.textContent = message || '';
+    }
 
     function add(name, value) {
         var input = document.createElement('input');
@@ -106,32 +137,119 @@
         fields.appendChild(input);
     }
 
-    form.addEventListener('submit', function (event) {
-        if (sending) { event.preventDefault(); return; }
-        var nameField = document.getElementById('student-name');
-        var studentName = (nameField.value || '').trim();
-        if (!studentName) {
-            event.preventDefault();
-            nameField.focus();
-            status.className = 'status is-error';
-            status.textContent = 'اكتب اسم الطالب قبل التسليم.';
-            return;
-        }
-        fields.replaceChildren();
-        add('student_name', studentName);
-        add('submitted_at', new Date().toISOString());
+    function collect() {
+        var answers = {};
         var questions = document.querySelectorAll('#sections .q');
         for (var i = 0; i < questions.length; i++) {
             var question = questions[i];
             var picked = question.querySelector('.choice.is-chosen');
             var field = question.querySelector('input.answer, textarea.response');
-            add('Q' + question.dataset.q, picked ? picked.dataset.choice.replace(/^.{1,8}·\s*/, '') : (field ? field.value.trim() : ''));
+            answers['Q' + question.dataset.q] = picked
+                ? picked.dataset.choice.replace(/^.{1,8}·\s*/, '')
+                : (field ? field.value.trim() : '');
         }
+        return answers;
+    }
+
+    function answerText(name, when, answers) {
+        var lines = ['امتحان بايثون - نسخة من إجاباتي', 'الاسم: ' + name, 'وقت التسليم: ' + when, ''];
+        for (var i = 1; i <= 40; i++) {
+            lines.push('Q' + i + ': ' + (answers['Q' + i] || ''));
+        }
+        return lines.join('\n');
+    }
+
+    function showRescue(name, when, answers, message) {
+        var text = answerText(name, when, answers);
+        rescueText.value = text;
+        rescue.hidden = false;
+        setStatus(message, 'error');
+        var url = TEACHER_WHATSAPP + encodeURIComponent(text);
+        if (url.length > MAX_LINK) {
+            url = TEACHER_WHATSAPP + encodeURIComponent(
+                'امتحان بايثون - ' + name + ' (' + when + '): مقدرتش أسلّم على الصفحة، والإجابات معايا في الصفحة. محتاج أبعتهم.'
+            );
+        }
+        rescueWhatsapp.href = url;
+        rescue.scrollIntoView({ block: 'center' });
+    }
+
+    function send(name, when, answers) {
         sending = true;
         button.disabled = true;
         button.textContent = 'جاري الإرسال…';
-        status.className = 'status is-ready';
-        status.textContent = 'بنبعت إجاباتك. استنى لحد ما صفحة التأكيد تفتح، ومتقفلش الصفحة.';
+        setStatus('بنبعت إجاباتك. استنى شوية ومتقفلش الصفحة.', '');
+        var controller = new AbortController();
+        var timer = window.setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+        var payload = Object.assign(
+            { student_name: name, submitted_at: when, _subject: 'Python Security Quiz submission', _template: 'table', _captcha: 'false' },
+            answers
+        );
+        fetch(FORM_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+        })
+            .then(function (response) {
+                return response.json().then(function (body) {
+                    if (!response.ok || !body || body.success !== true) throw new Error('rejected');
+                    return body;
+                });
+            })
+            .then(function () {
+                window.clearTimeout(timer);
+                setStatus('تم التسليم. بننقلك على صفحة التأكيد…', 'ready');
+                window.location.href = THANKS_URL;
+            })
+            .catch(function () {
+                window.clearTimeout(timer);
+                sending = false;
+                button.disabled = false;
+                button.textContent = 'جرّب التسليم تاني';
+                showRescue(name, when, answers, 'مقدرناش نتأكد إن الإرسال وصل. خد نسخة من إجاباتك تحت قبل أي محاولة تانية.');
+            });
+    }
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (sending) return;
+        var nameField = document.getElementById('student-name');
+        var name = (nameField.value || '').trim();
+        if (!name) {
+            nameField.focus();
+            setStatus('اكتب اسم الطالب قبل التسليم.', 'error');
+            return;
+        }
+        var answers = collect();
+        var when = new Date().toISOString();
+        fields.replaceChildren();
+        add('student_name', name);
+        add('submitted_at', when);
+        for (var key in answers) {
+            if (Object.prototype.hasOwnProperty.call(answers, key)) add(key, answers[key]);
+        }
+        rescue.hidden = true;
+        copyState.textContent = '';
+        send(name, when, answers);
+    });
+
+    rescueRetry.addEventListener('click', function () {
+        if (sending) return;
+        form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    });
+
+    rescueCopy.addEventListener('click', function () {
+        var text = rescueText.value;
+        function done(ok) {
+            copyState.textContent = ok ? 'اتنسخت. الصقها في أي مكان تحبه.' : 'مقدرناش ننسخ تلقائيًا. اضغط على الصندوق وانسخ بنفسك.';
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { rescueText.select(); done(false); });
+        } else {
+            rescueText.select();
+            done(false);
+        }
     });
 })();
 </script>
