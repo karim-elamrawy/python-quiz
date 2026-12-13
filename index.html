@@ -108,7 +108,7 @@
 (function () {
     var THANKS_URL = 'https://karim-elamrawy.github.io/python-quiz/thanks.html';
     var TEACHER_WHATSAPP = 'https://wa.me/201027091897?text=';
-    var WAIT_MS = 12000;
+    var WAIT_MS = 90000;
     var MAX_LINK = 6000;
 
     var form = document.getElementById('quiz-form');
@@ -246,7 +246,7 @@
         sending = true;
         button.disabled = true;
         button.textContent = 'جاري الإرسال…';
-        setStatus('بنبعت إجاباتك. استنى شوية ومتقفلش الصفحة.', '');
+        setStatus('بنبعت إجاباتك. الإرسال ممكن ياخد لحد دقيقة، فاستنى ومتقفلش الصفحة ومتبعتش تسليم تاني.', '');
         watch(name, when, answers);
     });
 
